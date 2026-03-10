@@ -184,6 +184,23 @@ async function addKeyToJson(jsonPath: string, keyPath: string[], value: string):
   fs.writeFileSync(jsonPath, JSON.stringify(data, null, indent) + '\n', 'utf-8');
 }
 
+/**
+ * Recursively sort all keys in a plain object alphabetically.
+ */
+function sortObjectKeys(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(sortObjectKeys);
+  }
+  if (typeof value === 'object' && value !== null) {
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      sorted[key] = sortObjectKeys((value as Record<string, unknown>)[key]);
+    }
+    return sorted;
+  }
+  return value;
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const provider: vscode.DefinitionProvider = {
     async provideDefinition(document, position) {
@@ -261,6 +278,36 @@ export function activate(context: vscode.ExtensionContext): void {
   ];
 
   context.subscriptions.push(vscode.languages.registerDefinitionProvider(selector, provider));
+
+  const sortCommand = vscode.commands.registerCommand('i18nHelper.sortMessages', async () => {
+    const jsonPath = getEnJsonPath();
+    if (!jsonPath) return;
+
+    if (!fs.existsSync(jsonPath)) {
+      vscode.window.showErrorMessage(`i18n Helper: File not found: ${jsonPath}`);
+      return;
+    }
+
+    const content = fs.readFileSync(jsonPath, 'utf-8');
+
+    let data: unknown;
+    try {
+      data = JSON.parse(content);
+    } catch {
+      vscode.window.showErrorMessage('i18n Helper: Failed to parse messages JSON file.');
+      return;
+    }
+
+    const indentMatch = content.match(/\n([ \t]+)"/);
+    const indent = indentMatch ? indentMatch[1] : '  ';
+
+    const sorted = sortObjectKeys(data);
+    fs.writeFileSync(jsonPath, JSON.stringify(sorted, null, indent) + '\n', 'utf-8');
+
+    vscode.window.showInformationMessage('i18n Helper: Messages file sorted.');
+  });
+
+  context.subscriptions.push(sortCommand);
 }
 
 export function deactivate(): void {}

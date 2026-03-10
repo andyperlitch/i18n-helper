@@ -18,6 +18,12 @@
   ],
   "main": "./out/extension.js",
   "contributes": {
+    "commands": [
+      {
+        "command": "i18nHelper.sortMessages",
+        "title": "i18n Helper: Sort Messages File"
+      }
+    ],
     "configuration": {
       "title": "i18n Helper",
       "properties": {
