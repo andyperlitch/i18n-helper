@@ -43,15 +43,34 @@ If you click **Add Key**, you're asked to enter the English translation value. T
 
 4. In that window, open your project and point the extension at your messages file (see [Configuration](#configuration) below).
 
+## Install without debug mode (VSIX)
+
+You can package the extension as a **.vsix** file and install it once, so it runs in your normal editor session instead of the Extension Development Host.
+
+1. From this repo, build and package:
+
+   ```bash
+   npm run compile
+   npm run vsce
+   ```
+
+   This produces e.g. `i18n-helper-0.1.0.vsix` in the project root.
+
+2. Install the VSIX in Cursor or VS Code:
+   - **Cursor:** Open the Command Palette (`cmd+shift+P`) → _Extensions: Install from VSIX..._ → choose the `.vsix` file.
+   - **VS Code:** Same, or run: `code --install-extension i18n-helper-0.1.0.vsix`
+
+   After that, the extension is installed like any other. Bump the `version` in `package.json` and run `vsce package` again when you want to update.
+
 ## Configuration
 
 All settings live under the `i18nHelper` namespace and can be set in your workspace's `.vscode/settings.json`.
 
 ### `i18nHelper.messagesPath`
 
-| | |
-|---|---|
-| **Type** | `string` |
+|             |                                                      |
+| ----------- | ---------------------------------------------------- |
+| **Type**    | `string`                                             |
 | **Default** | `packages/shared-frontend/src/i18n/messages/en.json` |
 
 Path to the source English messages JSON file. Can be:
@@ -73,4 +92,4 @@ Example workspace settings file:
 npm run watch   # recompile on every save
 ```
 
-Then press **F5** to open (or reload) the Extension Development Host. Changes take effect after the TypeScript recompiles — no need to restart the host if you're using `watch` mode, just reload the window (`cmd+shift+P` → *Developer: Reload Window*).
+Then press **F5** to open (or reload) the Extension Development Host. Changes take effect after the TypeScript recompiles — no need to restart the host if you're using `watch` mode, just reload the window (`cmd+shift+P` → _Developer: Reload Window_).
